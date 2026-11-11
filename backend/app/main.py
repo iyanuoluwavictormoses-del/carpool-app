@@ -21,3 +21,6 @@ def db_check():
         conn.execute(text("SELECT 1"))
     return {"database": "connected"}
     
+from app.routes import stops
+
+app.include_router(stops.router)    
