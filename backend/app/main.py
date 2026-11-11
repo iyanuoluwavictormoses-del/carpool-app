@@ -2,6 +2,10 @@ from fastapi import FastAPI
 
 app = FastAPI(title="Carpool API")
 
+from app.routes import zones
+
+app.include_router(zones.router)
+
 
 @app.get("/health")
 def health():
