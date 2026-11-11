@@ -1,0 +1,45 @@
+from datetime import datetime, time
+from sqlalchemy import String, ForeignKey, Float, Time, DateTime, func
+from sqlalchemy.orm import Mapped, mapped_column
+from app.database import Base
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    phone: Mapped[str] = mapped_column(String(20), unique=True, index=True)
+    full_name: Mapped[str] = mapped_column(String(100))
+    role: Mapped[str] = mapped_column(String(20), default="passenger")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class Zone(Base):
+    __tablename__ = "zones"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100), unique=True)
+    area: Mapped[str] = mapped_column(String(20))  # "mainland" or "island"
+
+
+class Stop(Base):
+    __tablename__ = "stops"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(150))
+    zone_id: Mapped[int] = mapped_column(ForeignKey("zones.id"))
+    latitude: Mapped[float] = mapped_column(Float)
+    longitude: Mapped[float] = mapped_column(Float)
+
+
+class Route(Base):
+    __tablename__ = "routes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    origin_zone_id: Mapped[int] = mapped_column(ForeignKey("zones.id"))
+    destination_zone_id: Mapped[int] = mapped_column(ForeignKey("zones.id"))
+    direction: Mapped[str] = mapped_column(String(20))  # "morning" or "evening"
+    window_start: Mapped[time] = mapped_column(Time)
+    window_end: Mapped[time] = mapped_column(Time)
