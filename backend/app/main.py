@@ -33,3 +33,6 @@ app.include_router(listings.router)
 
 from app.routes import bookings
 app.include_router(bookings.router)
+
+from app.routes import payments
+app.include_router(payments.router)
