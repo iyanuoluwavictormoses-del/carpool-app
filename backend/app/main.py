@@ -24,3 +24,9 @@ def db_check():
 from app.routes import stops
 
 app.include_router(stops.router)    
+
+from app.routes import auth
+app.include_router(auth.router)
+
+from app.routes import listings
+app.include_router(listings.router)
