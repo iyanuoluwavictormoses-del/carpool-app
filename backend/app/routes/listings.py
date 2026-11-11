@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 from app.deps import get_db, require_driver
 from app.models import Listing, Stop, User
 
+from app.services.bookings import release_expired_holds
+
 router = APIRouter(prefix="/listings", tags=["listings"])
 
 LAGOS = timezone(timedelta(hours=1))  # Nigeria is UTC+1 all year
@@ -79,6 +81,8 @@ def search_listings(
     destination_zone_id: int | None = None,
     db: Session = Depends(get_db),
 ):
+    release_expired_holds(db)
+
     query = db.query(Listing).filter(
         Listing.status == "open",
         Listing.seats_available > 0,

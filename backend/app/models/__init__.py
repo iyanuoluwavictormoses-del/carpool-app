@@ -1,1 +1,1 @@
-from app.models.core import User, Zone, Stop, Route, OTPCode, Listing
+from app.models.core import User, Zone, Stop, Route, OTPCode, Listing, Booking
