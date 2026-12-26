@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // Chrome: http://127.0.0.1:8000
@@ -49,17 +50,24 @@ String formatDeparture(dynamic iso) {
   return '${months[t.month - 1]} ${t.day}, $h:$m $ampm';
 }
 
-void main() => runApp(const CarpoolApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  authToken = prefs.getString('token');
+  userRole = prefs.getString('role') ?? 'passenger';
+  runApp(CarpoolApp(loggedIn: authToken != null));
+}
 
 class CarpoolApp extends StatelessWidget {
-  const CarpoolApp({super.key});
+  final bool loggedIn;
+  const CarpoolApp({super.key, required this.loggedIn});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Carpool',
       theme: ThemeData(colorSchemeSeed: Colors.green, useMaterial3: true),
-      home: const LoginScreen(),
+      home: loggedIn ? const ListingsScreen() : const LoginScreen(),
     );
   }
 }
@@ -143,6 +151,9 @@ class _LoginScreenState extends State<LoginScreen> {
         } else {
           authToken = token;
           userRole = role;
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('token', token);
+          await prefs.setString('role', role);
           if (!mounted) return;
           Navigator.pushReplacement(
             context,
@@ -389,9 +400,13 @@ class _ListingsScreenState extends State<ListingsScreen> {
     }
   }
 
-  void logout() {
+  Future<void> logout() async {
     authToken = null;
     userRole = 'passenger';
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('token');
+    await prefs.remove('role');
+    if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const LoginScreen()),
